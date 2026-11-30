@@ -1,0 +1,915 @@
+{
+ "test_id": "splattogram-site-v7",
+ "minutes": "20 ~ 30",
+ "parts": [
+  {
+   "id": "speech",
+   "title": "Speech",
+   "intro": "Clean speech recordings, 24 kHz.",
+   "listen": "\uc790\uc74c(s, t, k, ch)\uc758 \uc120\uba85\ud568, \uc720\uc131\uc74c\uc758 \uac70\uce60\uc74c\uc774\ub098 \ubc84\uc9d5(buzz), \uace0\uc8fc\ud30c\uac00 \uba39\uba39\ud558\uac70\ub098 \ube60\uc9c4 \ub290\ub08c, \ubc30\uacbd \uc7a1\uc74c.",
+   "conditions": [
+    "reference",
+    "anchor35",
+    "ours_hi",
+    "ours_lo",
+    "vocoder",
+    "topk_hi",
+    "topk_lo"
+   ],
+   "pages": [
+    {
+     "id": "speech_1",
+     "item": "1995_1836_000025_000000",
+     "kind": "speech",
+     "title": "Speech",
+     "sr": 24000,
+     "channels": 1,
+     "duration_s": 4.68,
+     "gain_db": 3.8,
+     "files": {
+      "reference": "stimuli/speech_1/reference.wav",
+      "ours_hi": "stimuli/speech_1/ours_hi.wav",
+      "vocoder": "stimuli/speech_1/vocoder.wav",
+      "topk_hi": "stimuli/speech_1/topk_hi.wav",
+      "ours_lo": "stimuli/speech_1/ours_lo.wav",
+      "topk_lo": "stimuli/speech_1/topk_lo.wav",
+      "anchor35": "stimuli/speech_1/anchor35.wav"
+     },
+     "conditions": {
+      "reference": {
+       "system": "hidden reference",
+       "size": null
+      },
+      "anchor35": {
+       "system": "anchor, 3.5 kHz low-pass",
+       "size": null
+      },
+      "ours_hi": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "9,375 values/s"
+      },
+      "vocoder": {
+       "system": "BigVGAN-v2, 100-band mel",
+       "size": "9,371 values/s"
+      },
+      "topk_hi": {
+       "system": "top-K MDCT",
+       "size": "9,375 values/s"
+      },
+      "ours_lo": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "2,344 values/s"
+      },
+      "topk_lo": {
+       "system": "top-K MDCT",
+       "size": "2,344 values/s"
+      }
+     }
+    },
+    {
+     "id": "speech_2",
+     "item": "1089_134691_000027_000001",
+     "kind": "speech",
+     "title": "Speech",
+     "sr": 24000,
+     "channels": 1,
+     "duration_s": 4.72,
+     "gain_db": 3.69,
+     "files": {
+      "reference": "stimuli/speech_2/reference.wav",
+      "ours_hi": "stimuli/speech_2/ours_hi.wav",
+      "vocoder": "stimuli/speech_2/vocoder.wav",
+      "topk_hi": "stimuli/speech_2/topk_hi.wav",
+      "ours_lo": "stimuli/speech_2/ours_lo.wav",
+      "topk_lo": "stimuli/speech_2/topk_lo.wav",
+      "anchor35": "stimuli/speech_2/anchor35.wav"
+     },
+     "conditions": {
+      "reference": {
+       "system": "hidden reference",
+       "size": null
+      },
+      "anchor35": {
+       "system": "anchor, 3.5 kHz low-pass",
+       "size": null
+      },
+      "ours_hi": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "9,375 values/s"
+      },
+      "vocoder": {
+       "system": "BigVGAN-v2, 100-band mel",
+       "size": "9,371 values/s"
+      },
+      "topk_hi": {
+       "system": "top-K MDCT",
+       "size": "9,375 values/s"
+      },
+      "ours_lo": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "2,344 values/s"
+      },
+      "topk_lo": {
+       "system": "top-K MDCT",
+       "size": "2,344 values/s"
+      }
+     }
+    },
+    {
+     "id": "speech_3",
+     "item": "121_127105_000007_000003",
+     "kind": "speech",
+     "title": "Speech",
+     "sr": 24000,
+     "channels": 1,
+     "duration_s": 5.36,
+     "gain_db": 3.44,
+     "files": {
+      "reference": "stimuli/speech_3/reference.wav",
+      "ours_hi": "stimuli/speech_3/ours_hi.wav",
+      "vocoder": "stimuli/speech_3/vocoder.wav",
+      "topk_hi": "stimuli/speech_3/topk_hi.wav",
+      "ours_lo": "stimuli/speech_3/ours_lo.wav",
+      "topk_lo": "stimuli/speech_3/topk_lo.wav",
+      "anchor35": "stimuli/speech_3/anchor35.wav"
+     },
+     "conditions": {
+      "reference": {
+       "system": "hidden reference",
+       "size": null
+      },
+      "anchor35": {
+       "system": "anchor, 3.5 kHz low-pass",
+       "size": null
+      },
+      "ours_hi": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "9,375 values/s"
+      },
+      "vocoder": {
+       "system": "BigVGAN-v2, 100-band mel",
+       "size": "9,371 values/s"
+      },
+      "topk_hi": {
+       "system": "top-K MDCT",
+       "size": "9,375 values/s"
+      },
+      "ours_lo": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "2,344 values/s"
+      },
+      "topk_lo": {
+       "system": "top-K MDCT",
+       "size": "2,344 values/s"
+      }
+     }
+    },
+    {
+     "id": "speech_4",
+     "item": "260_123440_000024_000002",
+     "kind": "speech",
+     "title": "Speech",
+     "sr": 24000,
+     "channels": 1,
+     "duration_s": 5.12,
+     "gain_db": 3.36,
+     "files": {
+      "reference": "stimuli/speech_4/reference.wav",
+      "ours_hi": "stimuli/speech_4/ours_hi.wav",
+      "vocoder": "stimuli/speech_4/vocoder.wav",
+      "topk_hi": "stimuli/speech_4/topk_hi.wav",
+      "ours_lo": "stimuli/speech_4/ours_lo.wav",
+      "topk_lo": "stimuli/speech_4/topk_lo.wav",
+      "anchor35": "stimuli/speech_4/anchor35.wav"
+     },
+     "conditions": {
+      "reference": {
+       "system": "hidden reference",
+       "size": null
+      },
+      "anchor35": {
+       "system": "anchor, 3.5 kHz low-pass",
+       "size": null
+      },
+      "ours_hi": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "9,375 values/s"
+      },
+      "vocoder": {
+       "system": "BigVGAN-v2, 100-band mel",
+       "size": "9,371 values/s"
+      },
+      "topk_hi": {
+       "system": "top-K MDCT",
+       "size": "9,375 values/s"
+      },
+      "ours_lo": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "2,344 values/s"
+      },
+      "topk_lo": {
+       "system": "top-K MDCT",
+       "size": "2,344 values/s"
+      }
+     }
+    },
+    {
+     "id": "speech_5",
+     "item": "3570_5695_000000_000002",
+     "kind": "speech",
+     "title": "Speech",
+     "sr": 24000,
+     "channels": 1,
+     "duration_s": 4.32,
+     "gain_db": 3.56,
+     "files": {
+      "reference": "stimuli/speech_5/reference.wav",
+      "ours_hi": "stimuli/speech_5/ours_hi.wav",
+      "vocoder": "stimuli/speech_5/vocoder.wav",
+      "topk_hi": "stimuli/speech_5/topk_hi.wav",
+      "ours_lo": "stimuli/speech_5/ours_lo.wav",
+      "topk_lo": "stimuli/speech_5/topk_lo.wav",
+      "anchor35": "stimuli/speech_5/anchor35.wav"
+     },
+     "conditions": {
+      "reference": {
+       "system": "hidden reference",
+       "size": null
+      },
+      "anchor35": {
+       "system": "anchor, 3.5 kHz low-pass",
+       "size": null
+      },
+      "ours_hi": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "9,375 values/s"
+      },
+      "vocoder": {
+       "system": "BigVGAN-v2, 100-band mel",
+       "size": "9,371 values/s"
+      },
+      "topk_hi": {
+       "system": "top-K MDCT",
+       "size": "9,375 values/s"
+      },
+      "ours_lo": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "2,344 values/s"
+      },
+      "topk_lo": {
+       "system": "top-K MDCT",
+       "size": "2,344 values/s"
+      }
+     }
+    },
+    {
+     "id": "speech_6",
+     "item": "4077_13754_000010_000002",
+     "kind": "speech",
+     "title": "Speech",
+     "sr": 24000,
+     "channels": 1,
+     "duration_s": 5.4,
+     "gain_db": 3.42,
+     "files": {
+      "reference": "stimuli/speech_6/reference.wav",
+      "ours_hi": "stimuli/speech_6/ours_hi.wav",
+      "vocoder": "stimuli/speech_6/vocoder.wav",
+      "topk_hi": "stimuli/speech_6/topk_hi.wav",
+      "ours_lo": "stimuli/speech_6/ours_lo.wav",
+      "topk_lo": "stimuli/speech_6/topk_lo.wav",
+      "anchor35": "stimuli/speech_6/anchor35.wav"
+     },
+     "conditions": {
+      "reference": {
+       "system": "hidden reference",
+       "size": null
+      },
+      "anchor35": {
+       "system": "anchor, 3.5 kHz low-pass",
+       "size": null
+      },
+      "ours_hi": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "9,375 values/s"
+      },
+      "vocoder": {
+       "system": "BigVGAN-v2, 100-band mel",
+       "size": "9,371 values/s"
+      },
+      "topk_hi": {
+       "system": "top-K MDCT",
+       "size": "9,375 values/s"
+      },
+      "ours_lo": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "2,344 values/s"
+      },
+      "topk_lo": {
+       "system": "top-K MDCT",
+       "size": "2,344 values/s"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "env",
+   "title": "Environmental sounds",
+   "intro": "5 seconds of environmental sounds, 5 seconds each, 44.1 kHz.",
+   "listen": "\ud0c0\uaca9\uc74c\uacfc \uc18c\ub9ac\uac00 \uc2dc\uc791\ub418\ub294 \ubd80\ubd84(onset)\uc758 \uc120\uba85\ud568, \uc7a1\uc74c \uac19\uc740 \uc18c\ub9ac\uc758 \uacb0(\uc9c8\uac10), \uadf8\ub9ac\uace0 \uc6d0\ubcf8\uc5d0 \uc5c6\ub294 \uc74c(tone), \ub5a8\ub9bc(warbling), \uc27f \uc18c\ub9ac(hiss).",
+   "conditions": [
+    "reference",
+    "anchor35",
+    "ours_hi",
+    "ours_lo",
+    "vocoder",
+    "topk_hi",
+    "topk_lo"
+   ],
+   "pages": [
+    {
+     "id": "env_1",
+     "item": "3-170851-A-31",
+     "kind": "env",
+     "title": "Environmental sound",
+     "sr": 44100,
+     "channels": 1,
+     "duration_s": 5.0,
+     "gain_db": -1.21,
+     "files": {
+      "reference": "stimuli/env_1/reference.wav",
+      "ours_hi": "stimuli/env_1/ours_hi.wav",
+      "vocoder": "stimuli/env_1/vocoder.wav",
+      "topk_hi": "stimuli/env_1/topk_hi.wav",
+      "ours_lo": "stimuli/env_1/ours_lo.wav",
+      "topk_lo": "stimuli/env_1/topk_lo.wav",
+      "anchor35": "stimuli/env_1/anchor35.wav"
+     },
+     "conditions": {
+      "reference": {
+       "system": "hidden reference",
+       "size": null
+      },
+      "anchor35": {
+       "system": "anchor, 3.5 kHz low-pass",
+       "size": null
+      },
+      "ours_hi": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "11,025 values/s"
+      },
+      "vocoder": {
+       "system": "BigVGAN-v2 44 kHz, 128-band mel",
+       "size": "11,025 values/s"
+      },
+      "topk_hi": {
+       "system": "top-K MDCT",
+       "size": "11,025 values/s"
+      },
+      "ours_lo": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "2,756 values/s"
+      },
+      "topk_lo": {
+       "system": "top-K MDCT",
+       "size": "2,756 values/s"
+      }
+     }
+    },
+    {
+     "id": "env_2",
+     "item": "4-167063-B-11",
+     "kind": "env",
+     "title": "Environmental sound",
+     "sr": 44100,
+     "channels": 1,
+     "duration_s": 5.0,
+     "gain_db": 2.46,
+     "files": {
+      "reference": "stimuli/env_2/reference.wav",
+      "ours_hi": "stimuli/env_2/ours_hi.wav",
+      "vocoder": "stimuli/env_2/vocoder.wav",
+      "topk_hi": "stimuli/env_2/topk_hi.wav",
+      "ours_lo": "stimuli/env_2/ours_lo.wav",
+      "topk_lo": "stimuli/env_2/topk_lo.wav",
+      "anchor35": "stimuli/env_2/anchor35.wav"
+     },
+     "conditions": {
+      "reference": {
+       "system": "hidden reference",
+       "size": null
+      },
+      "anchor35": {
+       "system": "anchor, 3.5 kHz low-pass",
+       "size": null
+      },
+      "ours_hi": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "11,025 values/s"
+      },
+      "vocoder": {
+       "system": "BigVGAN-v2 44 kHz, 128-band mel",
+       "size": "11,025 values/s"
+      },
+      "topk_hi": {
+       "system": "top-K MDCT",
+       "size": "11,025 values/s"
+      },
+      "ours_lo": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "2,756 values/s"
+      },
+      "topk_lo": {
+       "system": "top-K MDCT",
+       "size": "2,756 values/s"
+      }
+     }
+    },
+    {
+     "id": "env_3",
+     "item": "1-49409-B-8",
+     "kind": "env",
+     "title": "Environmental sound",
+     "sr": 44100,
+     "channels": 1,
+     "duration_s": 5.0,
+     "gain_db": 1.85,
+     "files": {
+      "reference": "stimuli/env_3/reference.wav",
+      "ours_hi": "stimuli/env_3/ours_hi.wav",
+      "vocoder": "stimuli/env_3/vocoder.wav",
+      "topk_hi": "stimuli/env_3/topk_hi.wav",
+      "ours_lo": "stimuli/env_3/ours_lo.wav",
+      "topk_lo": "stimuli/env_3/topk_lo.wav",
+      "anchor35": "stimuli/env_3/anchor35.wav"
+     },
+     "conditions": {
+      "reference": {
+       "system": "hidden reference",
+       "size": null
+      },
+      "anchor35": {
+       "system": "anchor, 3.5 kHz low-pass",
+       "size": null
+      },
+      "ours_hi": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "11,025 values/s"
+      },
+      "vocoder": {
+       "system": "BigVGAN-v2 44 kHz, 128-band mel",
+       "size": "11,025 values/s"
+      },
+      "topk_hi": {
+       "system": "top-K MDCT",
+       "size": "11,025 values/s"
+      },
+      "ours_lo": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "2,756 values/s"
+      },
+      "topk_lo": {
+       "system": "top-K MDCT",
+       "size": "2,756 values/s"
+      }
+     }
+    },
+    {
+     "id": "env_4",
+     "item": "5-259514-A-26",
+     "kind": "env",
+     "title": "Environmental sound",
+     "sr": 44100,
+     "channels": 1,
+     "duration_s": 5.0,
+     "gain_db": -1.52,
+     "files": {
+      "reference": "stimuli/env_4/reference.wav",
+      "ours_hi": "stimuli/env_4/ours_hi.wav",
+      "vocoder": "stimuli/env_4/vocoder.wav",
+      "topk_hi": "stimuli/env_4/topk_hi.wav",
+      "ours_lo": "stimuli/env_4/ours_lo.wav",
+      "topk_lo": "stimuli/env_4/topk_lo.wav",
+      "anchor35": "stimuli/env_4/anchor35.wav"
+     },
+     "conditions": {
+      "reference": {
+       "system": "hidden reference",
+       "size": null
+      },
+      "anchor35": {
+       "system": "anchor, 3.5 kHz low-pass",
+       "size": null
+      },
+      "ours_hi": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "11,025 values/s"
+      },
+      "vocoder": {
+       "system": "BigVGAN-v2 44 kHz, 128-band mel",
+       "size": "11,025 values/s"
+      },
+      "topk_hi": {
+       "system": "top-K MDCT",
+       "size": "11,025 values/s"
+      },
+      "ours_lo": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "2,756 values/s"
+      },
+      "topk_lo": {
+       "system": "top-K MDCT",
+       "size": "2,756 values/s"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "music",
+   "title": "Music (mono)",
+   "intro": "Multiple instruments playing together, 5 seconds each, 44.1 kHz.",
+   "listen": "\uc2ec\ubc8c, \ud558\uc774\ud587, \ub72f\uac70\ub098 \uce58\ub294 \uc545\uae30\uc758 \uc5b4\ud0dd(attack), \uac01 \uc545\uae30\uc758 \uc9c8\uac10, \uadf8\ub9ac\uace0 \ubc88\uc9d0(smearing), \ub5a8\ub9bc(warbling), \ub454\ud0c1\ud568.",
+   "conditions": [
+    "reference",
+    "anchor35",
+    "ours_hi",
+    "ours_lo",
+    "vocoder",
+    "topk_hi",
+    "topk_lo"
+   ],
+   "pages": [
+    {
+     "id": "music_1",
+     "item": "PR_Oh_No_q0",
+     "kind": "music",
+     "title": "Music",
+     "sr": 44100,
+     "channels": 1,
+     "duration_s": 5.0,
+     "gain_db": 4.75,
+     "files": {
+      "reference": "stimuli/music_1/reference.wav",
+      "ours_hi": "stimuli/music_1/ours_hi.wav",
+      "vocoder": "stimuli/music_1/vocoder.wav",
+      "topk_hi": "stimuli/music_1/topk_hi.wav",
+      "ours_lo": "stimuli/music_1/ours_lo.wav",
+      "topk_lo": "stimuli/music_1/topk_lo.wav",
+      "anchor35": "stimuli/music_1/anchor35.wav"
+     },
+     "conditions": {
+      "reference": {
+       "system": "hidden reference",
+       "size": null
+      },
+      "anchor35": {
+       "system": "anchor, 3.5 kHz low-pass",
+       "size": null
+      },
+      "ours_hi": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "11,025 values/s"
+      },
+      "vocoder": {
+       "system": "BigVGAN-v2 44 kHz, 128-band mel",
+       "size": "11,025 values/s"
+      },
+      "topk_hi": {
+       "system": "top-K MDCT",
+       "size": "11,025 values/s"
+      },
+      "ours_lo": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "2,756 values/s"
+      },
+      "topk_lo": {
+       "system": "top-K MDCT",
+       "size": "2,756 values/s"
+      }
+     }
+    },
+    {
+     "id": "music_2",
+     "item": "Forkupines_Semantics_q1",
+     "kind": "music",
+     "title": "Music",
+     "sr": 44100,
+     "channels": 1,
+     "duration_s": 5.0,
+     "gain_db": 3.65,
+     "files": {
+      "reference": "stimuli/music_2/reference.wav",
+      "ours_hi": "stimuli/music_2/ours_hi.wav",
+      "vocoder": "stimuli/music_2/vocoder.wav",
+      "topk_hi": "stimuli/music_2/topk_hi.wav",
+      "ours_lo": "stimuli/music_2/ours_lo.wav",
+      "topk_lo": "stimuli/music_2/topk_lo.wav",
+      "anchor35": "stimuli/music_2/anchor35.wav"
+     },
+     "conditions": {
+      "reference": {
+       "system": "hidden reference",
+       "size": null
+      },
+      "anchor35": {
+       "system": "anchor, 3.5 kHz low-pass",
+       "size": null
+      },
+      "ours_hi": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "11,025 values/s"
+      },
+      "vocoder": {
+       "system": "BigVGAN-v2 44 kHz, 128-band mel",
+       "size": "11,025 values/s"
+      },
+      "topk_hi": {
+       "system": "top-K MDCT",
+       "size": "11,025 values/s"
+      },
+      "ours_lo": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "2,756 values/s"
+      },
+      "topk_lo": {
+       "system": "top-K MDCT",
+       "size": "2,756 values/s"
+      }
+     }
+    },
+    {
+     "id": "music_3",
+     "item": "Cristina_Vane_So_Easy_q2",
+     "kind": "music",
+     "title": "Music",
+     "sr": 44100,
+     "channels": 1,
+     "duration_s": 5.0,
+     "gain_db": 3.51,
+     "files": {
+      "reference": "stimuli/music_3/reference.wav",
+      "ours_hi": "stimuli/music_3/ours_hi.wav",
+      "vocoder": "stimuli/music_3/vocoder.wav",
+      "topk_hi": "stimuli/music_3/topk_hi.wav",
+      "ours_lo": "stimuli/music_3/ours_lo.wav",
+      "topk_lo": "stimuli/music_3/topk_lo.wav",
+      "anchor35": "stimuli/music_3/anchor35.wav"
+     },
+     "conditions": {
+      "reference": {
+       "system": "hidden reference",
+       "size": null
+      },
+      "anchor35": {
+       "system": "anchor, 3.5 kHz low-pass",
+       "size": null
+      },
+      "ours_hi": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "11,025 values/s"
+      },
+      "vocoder": {
+       "system": "BigVGAN-v2 44 kHz, 128-band mel",
+       "size": "11,025 values/s"
+      },
+      "topk_hi": {
+       "system": "top-K MDCT",
+       "size": "11,025 values/s"
+      },
+      "ours_lo": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "2,756 values/s"
+      },
+      "topk_lo": {
+       "system": "top-K MDCT",
+       "size": "2,756 values/s"
+      }
+     }
+    },
+    {
+     "id": "music_4",
+     "item": "Speak_Softly_Broken_Man_q2",
+     "kind": "music",
+     "title": "Music",
+     "sr": 44100,
+     "channels": 1,
+     "duration_s": 5.0,
+     "gain_db": 3.99,
+     "files": {
+      "reference": "stimuli/music_4/reference.wav",
+      "ours_hi": "stimuli/music_4/ours_hi.wav",
+      "vocoder": "stimuli/music_4/vocoder.wav",
+      "topk_hi": "stimuli/music_4/topk_hi.wav",
+      "ours_lo": "stimuli/music_4/ours_lo.wav",
+      "topk_lo": "stimuli/music_4/topk_lo.wav",
+      "anchor35": "stimuli/music_4/anchor35.wav"
+     },
+     "conditions": {
+      "reference": {
+       "system": "hidden reference",
+       "size": null
+      },
+      "anchor35": {
+       "system": "anchor, 3.5 kHz low-pass",
+       "size": null
+      },
+      "ours_hi": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "11,025 values/s"
+      },
+      "vocoder": {
+       "system": "BigVGAN-v2 44 kHz, 128-band mel",
+       "size": "11,025 values/s"
+      },
+      "topk_hi": {
+       "system": "top-K MDCT",
+       "size": "11,025 values/s"
+      },
+      "ours_lo": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "2,756 values/s"
+      },
+      "topk_lo": {
+       "system": "top-K MDCT",
+       "size": "2,756 values/s"
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "stereo",
+   "title": "Music (stereo)",
+   "intro": "Stereo music segments, 5 seconds each, 44.1 kHz.",
+   "listen": "\uc55e \ud30c\ud2b8\uc758 \ubaa8\ub4e0 \ud56d\ubaa9\uacfc \ud568\uaed8 \uc2a4\ud14c\ub808\uc624 \uc774\ubbf8\uc9c0: \uac01 \uc545\uae30\uc758 \uc704\uce58, \uc18c\ub9ac\uc758 \ud3ed(\uacf5\uac04\uac10), \uadf8\ub9ac\uace0 \uc18c\ub9ac\uac00 \uac00\uc6b4\ub370\ub85c \ubaa8\uc774\uac70\ub098, \uc9c0\ub098\uce58\uac8c \ud37c\uc9c0\uac70\ub098, \ud750\ub824\uc9c0\ub294\uc9c0.",
+   "conditions": [
+    "reference",
+    "anchor35",
+    "ours_hi",
+    "vocoder",
+    "topk_hi"
+   ],
+   "pages": [
+    {
+     "id": "stereo_1",
+     "item": "Lyndsey_Ollard_Catching_Up_q1",
+     "kind": "stereo11",
+     "title": "Stereo music",
+     "sr": 44100,
+     "channels": 2,
+     "duration_s": 5.0,
+     "gain_db": 4.63,
+     "files": {
+      "reference": "stimuli/stereo_1/reference.wav",
+      "ours_hi": "stimuli/stereo_1/ours_hi.wav",
+      "vocoder": "stimuli/stereo_1/vocoder.wav",
+      "topk_hi": "stimuli/stereo_1/topk_hi.wav",
+      "anchor35": "stimuli/stereo_1/anchor35.wav"
+     },
+     "conditions": {
+      "reference": {
+       "system": "hidden reference",
+       "size": null
+      },
+      "anchor35": {
+       "system": "anchor, 3.5 kHz low-pass",
+       "size": null
+      },
+      "ours_hi": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "22,050 values/s"
+      },
+      "vocoder": {
+       "system": "BigVGAN-v2 44 kHz, 128-band mel, hop 512",
+       "size": "22,050 values/s"
+      },
+      "topk_hi": {
+       "system": "top-K MDCT",
+       "size": "22,050 values/s"
+      }
+     }
+    },
+    {
+     "id": "stereo_2",
+     "item": "PR_Happy_Daze_q0",
+     "kind": "stereo11",
+     "title": "Stereo music",
+     "sr": 44100,
+     "channels": 2,
+     "duration_s": 5.0,
+     "gain_db": 2.1,
+     "files": {
+      "reference": "stimuli/stereo_2/reference.wav",
+      "ours_hi": "stimuli/stereo_2/ours_hi.wav",
+      "vocoder": "stimuli/stereo_2/vocoder.wav",
+      "topk_hi": "stimuli/stereo_2/topk_hi.wav",
+      "anchor35": "stimuli/stereo_2/anchor35.wav"
+     },
+     "conditions": {
+      "reference": {
+       "system": "hidden reference",
+       "size": null
+      },
+      "anchor35": {
+       "system": "anchor, 3.5 kHz low-pass",
+       "size": null
+      },
+      "ours_hi": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "22,050 values/s"
+      },
+      "vocoder": {
+       "system": "BigVGAN-v2 44 kHz, 128-band mel, hop 512",
+       "size": "22,050 values/s"
+      },
+      "topk_hi": {
+       "system": "top-K MDCT",
+       "size": "22,050 values/s"
+      }
+     }
+    },
+    {
+     "id": "stereo_3",
+     "item": "Raft_Monk_Tiring_q1",
+     "kind": "stereo11",
+     "title": "Stereo music",
+     "sr": 44100,
+     "channels": 2,
+     "duration_s": 5.0,
+     "gain_db": 3.6,
+     "files": {
+      "reference": "stimuli/stereo_3/reference.wav",
+      "ours_hi": "stimuli/stereo_3/ours_hi.wav",
+      "vocoder": "stimuli/stereo_3/vocoder.wav",
+      "topk_hi": "stimuli/stereo_3/topk_hi.wav",
+      "anchor35": "stimuli/stereo_3/anchor35.wav"
+     },
+     "conditions": {
+      "reference": {
+       "system": "hidden reference",
+       "size": null
+      },
+      "anchor35": {
+       "system": "anchor, 3.5 kHz low-pass",
+       "size": null
+      },
+      "ours_hi": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "22,050 values/s"
+      },
+      "vocoder": {
+       "system": "BigVGAN-v2 44 kHz, 128-band mel, hop 512",
+       "size": "22,050 values/s"
+      },
+      "topk_hi": {
+       "system": "top-K MDCT",
+       "size": "22,050 values/s"
+      }
+     }
+    },
+    {
+     "id": "stereo_4",
+     "item": "Signe_Jakobsen_What_Have_You_Done_To_Me_q1",
+     "kind": "stereo11",
+     "title": "Stereo music",
+     "sr": 44100,
+     "channels": 2,
+     "duration_s": 5.0,
+     "gain_db": 0.97,
+     "files": {
+      "reference": "stimuli/stereo_4/reference.wav",
+      "ours_hi": "stimuli/stereo_4/ours_hi.wav",
+      "vocoder": "stimuli/stereo_4/vocoder.wav",
+      "topk_hi": "stimuli/stereo_4/topk_hi.wav",
+      "anchor35": "stimuli/stereo_4/anchor35.wav"
+     },
+     "conditions": {
+      "reference": {
+       "system": "hidden reference",
+       "size": null
+      },
+      "anchor35": {
+       "system": "anchor, 3.5 kHz low-pass",
+       "size": null
+      },
+      "ours_hi": {
+       "system": "Splattogram, MDCT + noise",
+       "size": "22,050 values/s"
+      },
+      "vocoder": {
+       "system": "BigVGAN-v2 44 kHz, 128-band mel, hop 512",
+       "size": "22,050 values/s"
+      },
+      "topk_hi": {
+       "system": "top-K MDCT",
+       "size": "22,050 values/s"
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "submit_url": "https://formspree.io/f/moedovel"
+}

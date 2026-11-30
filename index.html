@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audio Quality Test</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --fg:#1d2330; --muted:#5d6678; --line:#d9dde5; --accent:#2457c5; --accent-weak:#e5ecfb; --ok:#1f7a4d; --warn:#a4461b; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14171d; --card:#1d222b; --fg:#e7eaf0; --muted:#9aa3b5; --line:#323947; --accent:#7ea2f2; --accent-weak:#233250; --ok:#5fc795; --warn:#f0a070; color-scheme: dark; } }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:22px; margin:0 0 6px } h2 { font-size:18px; margin:0 0 8px }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:20px; margin-bottom:16px }
+  .muted { color:var(--muted) } .small { font-size:13px }
+  button { font:inherit; border:1px solid var(--line); background:var(--card); color:var(--fg); border-radius:8px; padding:8px 14px; cursor:pointer }
+  button:hover { border-color:var(--accent) }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff }
+  button:disabled { opacity:.45; cursor:not-allowed }
+  button.playing { background:var(--accent-weak); border-color:var(--accent); font-weight:600 }
+  input[type=text] { font:inherit; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--card); color:var(--fg); width:260px; max-width:100% }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center }
+  .modal { position:fixed; inset:0; background:rgba(10,14,20,.55); display:flex; align-items:center; justify-content:center; padding:16px; z-index:50 }
+  .modal .card { max-width:640px; width:100%; margin:0; box-shadow:0 10px 40px rgba(0,0,0,.25) }
+  .modal h2 { font-size:20px } .modal ul { margin:6px 0 0; padding-left:20px } .modal li { margin-bottom:4px }
+  .pages { display:flex; flex-wrap:wrap; gap:4px; margin:10px 0 0 }
+  .pages .pg { padding:2px 4px; min-width:30px; font-size:12px }
+  .pages .pg.done { background:var(--accent-weak) }
+  .pages .pg.cur { border-color:var(--accent); font-weight:700; opacity:1 }
+  .progress { height:6px; background:var(--line); border-radius:3px; overflow:hidden; margin:8px 0 0 }
+  .progress > div { height:100%; background:var(--accent) }
+  .transport { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:12px 0 }
+  .wave { position:relative; height:46px; background:var(--accent-weak); border-radius:6px; cursor:crosshair; user-select:none }
+  .wave .region { position:absolute; top:0; bottom:0; background:rgba(36,87,197,.18); border-left:2px solid var(--accent); border-right:2px solid var(--accent) }
+  .ticks { position:relative; height:16px; font-size:11px; color:var(--muted); font-variant-numeric: tabular-nums }
+  .ticks span { position:absolute; transform:translateX(-50%); top:2px }
+  .ticks span::before { content:""; position:absolute; left:50%; top:-4px; height:4px; border-left:1px solid var(--muted) }
+  .ticks span.minor { top:-2px } .ticks span.minor::before { top:-2px; height:2px }
+  .wave .head { position:absolute; top:0; bottom:0; width:2px; background:var(--fg) }
+  .grid { display:grid; grid-template-columns: 88px repeat(var(--n), minmax(64px,1fr)); gap:8px; align-items:end; overflow-x:auto; padding-top:8px }
+  .scale { position:relative; height:300px; width:88px; font-size:12px; color:var(--muted) }
+  .scale .tick { position:absolute; right:0; transform:translateY(-50%); font-variant-numeric: tabular-nums }
+  .scale .band { position:absolute; right:22px; transform:translateY(-50%); text-align:right }
+  .scale .line { position:absolute; right:0; width:16px; border-top:1px solid var(--line) }
+  .col input.unrated { opacity:.45 }
+  .col { display:flex; flex-direction:column; align-items:center; gap:8px }
+  .col input[type=range] { writing-mode: vertical-lr; direction: rtl; width:36px; height:300px; accent-color: var(--accent) }
+  .val { font-variant-numeric: tabular-nums; font-weight:600; min-width:3ch; text-align:center }
+  .col { position:relative }
+  .name { position:absolute; top:100%; margin-top:4px; font-size:11px; line-height:1.25; text-align:center; color:var(--warn); width:100% }
+  .grid.named { padding-bottom:5.5em }
+  .val.unrated { color:var(--muted); font-weight:400 }
+  .warn { color:var(--warn) } .ok { color:var(--ok) }
+  ol li { margin-bottom:6px }
+  kbd { border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; padding:0 5px; font-size:12px }
+</style>
+</head>
+<body>
+<main id="app"><div class="card">Loading…</div></main>
+<script>
+"use strict";
+// any script error is shown on the page (instead of a page that silently never loads)
+const showErr = (m) => { const a = document.getElementById("app"); if (a) a.insertAdjacentHTML("afterbegin", `<div class="card warn"></div>`), (a.firstChild.textContent = "Error: " + m + " — please tell the experimenter."); };
+window.addEventListener("error", (e) => showErr(`${e.message} (line ${e.lineno})`));
+window.addEventListener("unhandledrejection", (e) => showErr(String(e.reason && e.reason.stack || e.reason)));
+// MUSHRA (ITU-R BS.1534-3) test page. Serve this folder over HTTP (python3 -m http.server) and open it in Chrome / Firefox / Safari.
+// config.json: {test_id, parts: [{id, title, intro, conditions, training, pages}]} (a single-part test may give conditions / training /
+// pages at the top level). A session is a sequence of steps: every part's training page, then its pages in a random order.
+const KEY = "splattogram-mushra-sessions";  // {"<test_id>/<listener code>": session}: every listener has a separate session
+const Q = new URLSearchParams(location.search);
+const DEV = Q.has("dev");  // dev mode (index.html?dev): a toggle that shows the systems' names
+let showNames = DEV && Q.has("names");
+const LABELS = [["Excellent", 100], ["Good", 80], ["Fair", 60], ["Poor", 40], ["Bad", 20]];
+let cfg, st, ctx, PAGE = {}, buffers = {}, src = null, gainNode = null, playing = null, startedAt = 0, offset = 0, loop = [0, 1], raf = 0;
+
+const $ = (h) => { const t = document.createElement("template"); t.innerHTML = h.trim(); return t.content.firstChild; };
+function sessions() { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) { return {}; } }
+function mine() { return Object.values(sessions()).filter((s) => s && s.test_id === cfg.test_id).map(upgrade); }
+function save() { if (!st) return; st.updated = new Date().toISOString(); try { const a = sessions(); a[`${st.test_id}/${st.listener}`] = st; localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} }
+// Nicknames used on this device (2026-11-30): {"<test_id>": {"<normalized code>": "<code as typed>"}}. Kept apart from the sessions, so a
+// nickname stays taken after its session is deleted and can never be submitted twice from this browser. Normalized as the result files
+// name it (scripts/listening/import_formspree.py): case-insensitive, any run of characters other than letters and digits counts as one "_".
+const USED = "splattogram-mushra-used-codes";
+const norm = (c) => c.trim().toLowerCase().replace(/[^a-z0-9]+/g, "_");
+function usedCodes() {
+  let a = {}; try { a = JSON.parse(localStorage.getItem(USED) || "{}"); } catch (e) {}
+  const u = a[cfg.test_id] || {};
+  for (const s of mine()) u[norm(s.listener)] = u[norm(s.listener)] || s.listener;  // sessions from before this list existed
+  return u;
+}
+function markUsed(code) {
+  try { const a = JSON.parse(localStorage.getItem(USED) || "{}"); (a[cfg.test_id] = a[cfg.test_id] || {})[norm(code)] = code; localStorage.setItem(USED, JSON.stringify(a)); } catch (e) {}
+}
+function forget(code) { try { const a = sessions(); delete a[`${cfg.test_id}/${code}`]; localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} }
+const scored = () => cfg.parts.flatMap((pt) => pt.pages);
+const condsOf = (pid) => cfg.parts[PAGE[pid].part].conditions;
+const complete = (s, pid) => condsOf(pid).every((c) => (s.ratings[pid] || {})[c] !== undefined && (s.played[pid] || {})[c]);
+const stepDone = (s, k) => { const x = s.steps[k]; return x.training ? condsOf(x.pid).every((c) => (s.played[x.pid] || {})[c]) : complete(s, x.pid); };
+const nDone = (s) => scored().filter((p) => complete(s, p.id)).length;
+function shuffle(a, rnd) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+function upgrade(s) {  // a session saved by the earlier single-part page (stage / page / pages) becomes a step sequence
+  if (s.steps) return s;
+  s.steps = [{ part: 0, pid: cfg.parts[0].training.id, training: true }, ...s.pages.map((pid) => ({ part: 0, pid, training: false }))];
+  s.pos = s.stage === "training" ? 0 : s.stage === "done" ? s.steps.length : s.page + 1;
+  return s;
+}
+
+async function init() {
+  cfg = await (await fetch("config.json", { cache: "no-store" })).json();
+  if (!cfg.parts) cfg.parts = [{ id: "main", title: "", intro: "", conditions: cfg.conditions, training: cfg.training, pages: cfg.pages }];
+  cfg.parts.forEach((pt, i) => [pt.training, ...pt.pages].filter(Boolean).forEach((p) => (PAGE[p.id] = { ...p, part: i })));
+  st = null;
+  if (location.hash === "#demo") { forget("demo"); newSession("demo", true); st.pos = DEV ? +(Q.get("step") || 0) : 0; route(); return; }  // preview (dev: ?dev&step=N)
+  if (DEV && location.hash === "#submit-test") { submitTest(); return; }
+  if (location.hash === "#demo-start") { for (const c of ["demo-A", "demo-B"]) { forget(c); newSession(c, true); } st = null; }  // preview of the session list
+  intro();
+}
+
+function newSession(name, quiet) {
+  const seed = Math.floor(Math.random() * 2 ** 31), r = rng(seed), steps = [], order = {};
+  cfg.parts.forEach((pt, i) => {
+    if (pt.training) steps.push({ part: i, pid: pt.training.id, training: true });
+    for (const pid of shuffle(pt.pages.map((p) => p.id), r)) steps.push({ part: i, pid, training: false });
+    for (const p of [pt.training, ...pt.pages].filter(Boolean)) order[p.id] = shuffle(pt.conditions, r);
+  });
+  st = { test_id: cfg.test_id, listener: name, seed, started: new Date().toISOString(), ua: navigator.userAgent,
+         steps, pos: 0, order, ratings: {}, played: {}, times: {}, seen: {} };
+  if (!quiet) markUsed(name);  // previews (demo codes) do not take a nickname
+  save(); if (!quiet) route();
+}
+
+function route() { stop(); if (st.pos < st.steps.length) page(st.steps[st.pos]); else done(); }
+
+function intro() {
+  const n = scored().length, K = cfg.parts.length;
+  const el = $(`<div><div class="card"><h1>오디오 음질 청취 평가</h1><p class="muted">${cfg.minutes ? `약 ${cfg.minutes}분, ` : ""}총 ${n}페이지${K > 1 ? ` (${K}개 파트)` : ""}. 각 파트가 시작될 때 해당 파트에서 듣게 될 내용에 대한 짧은 안내가 나옵니다.</p>
+    <h2>테스트 안내</h2><ol>
+    <li>테스트는 조용한 환경에서 <b>헤드폰</b>을 사용하여 진행해 주시기 바랍니다.</li>
+    <li>전체 실험은 4개 파트, 18개의 오디오(speech 6개, 환경음 4개, 음악(mono) 4개, 음악(stereo) 4개)로 구성되어 있습니다.</li>
+    <li>각 페이지마다, 상단의 <b>원본(Reference)</b> 신호와 여러개의 <b>비교군 오디오</b>가 제공됩니다. Reference 버튼을 누르면 원본 오디오가, 1 ~ N 버튼을 누르면 각각의 비교군 오디오가 재생됩니다.</li>
+    <li><b>원본, 앵커과 비교</b>하였을 때 각 비교군의 <b>상대적인 음질</b>을 평가해 주세요. 노이즈, 왜곡, 손실, 공간감 등을 전반적으로 고려하여 100 ~ 0점 사이의 점수로 평가해 주세요.</li>
+    <li>비교군 중에 원본이 포함되어 있습니다. <b>원본과 동일</b>한, 혹은 동일하다고 판단되는 비교군은 <b>100점</b>을 부여해야 합니다.</li>
+    <li>비교군 중 3.5 kHz Lowpass 필터가 적용된 <b>앵커</b> 비교군이 있습니다. 해당 비교군에는 <b>낮은 점수(0 ~ 20점)</b>을 부여해 주세요.</li>
+    </ol><h2>주의사항 및 팁</h2><ol>
+    <li>모든 비교군의 오디오를 재생하고 점수를 부여해야 다음 페이지로 이동 가능합니다.</li>
+    <li>원본을 여러번 구별하지 못한 경우, 앵커에 여러번 높은 점수를 부여한 경우 실험 결과가 제외될 수 있습니다.</li>
+    <li>재생바를 드래그하면 일부 구간을 지정하여 반복할 수 있습니다. 재생바를 더블클릭하면 초기화됩니다.</li>
+    <li>테스트가 완료되면 자동으로 결과가 전송됩니다.</li>
+    </ol><h2>이름(닉네임 입력)</h2>
+    <div class="row"><input id="nm" type="text" placeholder="Your nickname (e.g. alice)" autocomplete="off"><button class="primary" id="go">Start</button></div>
+    <p id="nmsg" class="small warn" style="min-height:1.2em;margin:6px 0 0"></p>
+    ${cfg.submit_url ? `<p class="small muted">When you finish, your ratings are sent automatically to the experimenter: your listener code, the ratings, the time per page and your browser type, nothing else. Please use a code (for example your initials), not your full name.</p>` : ""}
+    <p class="small muted">Shortcuts: <kbd>R</kbd> Reference, <kbd>1</kbd>, <kbd>2</kbd>, … versions, <kbd>Space</kbd> stop. <kbd>Home</kbd> on every page returns here; your progress is kept.</p></div>
+    <div class="card" id="sess"></div></div>`);
+  render(el);
+  const go = () => { const v = el.querySelector("#nm").value.trim(), m = el.querySelector("#nmsg");
+    if (!v) { el.querySelector("#nm").focus(); return; }
+    if (!/^[\w .-]{1,40}$/.test(v) || !/[A-Za-z0-9]/.test(v)) { m.textContent = "닉네임은 영문, 숫자, 공백, '.', '-', '_'로 40자 이내로 입력해 주세요 (영문 또는 숫자 포함)."; return; }
+    const prev = usedCodes()[norm(v)];
+    if (prev !== undefined) {
+      const open = mine().some((s) => norm(s.listener) === norm(v));
+      m.textContent = `"${v}"` + (prev.toLowerCase() !== v.toLowerCase() ? ` ("${prev}"와 같은 닉네임으로 처리됩니다)` : "") +
+        `은(는) 이 기기에서 이미 사용된 닉네임입니다. ` + (open ? "본인의 세션이라면 아래 목록에서 이어서 진행해 주세요. 아니라면 " : "") + "다른 닉네임을 입력해 주세요.";
+      return;
+    }
+    newSession(v); };
+  el.querySelector("#go").onclick = go;
+  el.querySelector("#nm").onkeydown = (e) => { if (e.key === "Enter") go(); };
+  const box = el.querySelector("#sess"), list = mine().sort((a, b) => (b.updated || b.started).localeCompare(a.updated || a.started));
+  if (!list.length) { box.remove(); return; }
+  box.append($(`<h2>Saved sessions in this browser</h2>`));
+  for (const s of list) {
+    const k = nDone(s), fin = s.pos >= s.steps.length;
+    const where = fin ? "finished" : `${k} of ${n} pages rated` + (K > 1 ? ` · now in part ${s.steps[s.pos].part + 1} of ${K}` : "");
+    const row = $(`<div class="row" style="justify-content:space-between;border-top:1px solid var(--line);padding:10px 0">
+      <div><b></b> <span class="small muted">${where} · started ${new Date(s.started).toLocaleString()}</span></div>
+      <div class="row"><button class="primary" data-a="r">${fin ? "Open" : "Resume"}</button><button data-a="s" ${k ? "" : "disabled"}>Save results</button><button data-a="d">Delete</button></div></div>`);
+    row.querySelector("b").textContent = s.listener;
+    row.querySelector('[data-a="r"]').onclick = () => { st = s; route(); };
+    row.querySelector('[data-a="s"]').onclick = () => saveFiles(s);
+    const d = row.querySelector('[data-a="d"]');
+    d.onclick = () => { if (d.dataset.sure) { forget(s.listener); intro(); } else { d.dataset.sure = 1; d.textContent = "Click again to delete"; d.classList.add("warn"); } };
+    box.append(row);
+  }
+}
+
+function render(el) { const a = document.getElementById("app"); a.replaceChildren(el); window.scrollTo(0, 0); }
+
+async function load(p) {
+  if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const out = {};
+  await Promise.all(Object.entries(p.files).map(async ([k, f]) => { out[k] = buffers[f] || (buffers[f] = await ctx.decodeAudioData(await (await fetch(`${f}?v=${encodeURIComponent(cfg.test_id)}`)).arrayBuffer())); }));
+  return out;
+}
+
+async function page(step) {
+  const p = PAGE[step.pid], training = step.training, part = cfg.parts[step.part], K = cfg.parts.length, conds = part.conditions;
+  const mySteps = st.steps.map((x, k) => ({ ...x, k })).filter((x) => x.part === step.part && !x.training);
+  const idx = mySteps.findIndex((x) => x.k === st.pos) + 1, n = mySteps.length, N = scored().length;
+  const partTag = K > 1 ? `Part ${step.part + 1} of ${K}: ${part.title}` : "";
+  const heading = training ? (K > 1 ? `${partTag} · training` : "Training") : `${K > 1 ? partTag + " · " : ""}Page ${idx} of ${n}`;
+  const trainText = step.part === 0 ? "Listen to all versions, set a comfortable volume and try the sliders. These ratings are not used. Keep the volume fixed from here on."
+    : `A new part starts. ${part.intro || ""} Listen to all versions and try the sliders; these ratings are not used. Keep the volume as it is.`;
+  const last = st.pos + 1 === st.steps.length;
+  const el = $(`<div><div class="card"><div class="row" style="justify-content:space-between"><h1>${heading}</h1>
+    <div class="row"><span class="muted small">${p.duration_s.toFixed(1)} s${p.channels > 1 ? " · stereo" : ""}</span><button id="info">Part info</button><button id="home">Home</button></div></div>
+    <div class="pages" id="pages"></div>
+    <div class="progress"><div style="width:${(100 * nDone(st)) / N}%"></div></div>
+    ${training ? `<p class="muted"></p>` : ""}
+    <div class="transport"><button id="ref">Reference</button><button id="stop">Stop</button>
+      <label class="small muted"><input type="checkbox" id="loop" checked> loop</label><span class="small muted" id="pos"></span>
+      ${DEV ? `<button id="names" style="margin-left:auto">Names: ${showNames ? "on" : "off"}</button>` : ""}</div>
+    <div class="wave" id="wave"><div class="region" id="reg"></div><div class="head" id="head"></div></div>
+    <div class="ticks" id="ticks"></div>
+    <p class="small muted" style="margin:4px 0 0">Drag on the bar to set the loop region; double-click to reset. Time in seconds.</p>
+    <div class="grid" id="grid" style="--n:${conds.length}"></div>
+    <p id="msg" class="small" style="min-height:1.5em"></p>
+    <div class="row" style="justify-content:space-between"><button id="back" ${st.pos === 0 ? "disabled" : ""}>Back</button>${DEV ? `<button id="skip" class="warn" title="dev mode: go on without playing or rating">Skip (dev)</button>` : ""}<button class="primary" id="next">${last ? "Finish" : training ? "Start this part" : "Next"}</button></div></div></div>`);
+  render(el);
+  if (training) el.querySelector("p.muted").textContent = trainText;
+  st.seen = st.seen || {};
+  const showInfo = () => partInfo(step.part, () => { st.seen[step.part] = true; save(); });
+  el.querySelector("#info").onclick = showInfo;
+  if (!st.seen[step.part] && !training) showInfo();
+  let buf = null, dur = p.duration_s;  // the page is drawn at once; the play buttons wait for the audio
+  loop = [0, dur]; offset = 0;
+  const order = st.order[p.id], rat = (st.ratings[p.id] = st.ratings[p.id] || {}), pl = (st.played[p.id] = st.played[p.id] || {});
+  st.times[p.id] = st.times[p.id] || { opened: Date.now(), active_ms: 0 };
+  const t0 = Date.now();
+  const grid = el.querySelector("#grid");
+  // scale aligned with the slider track: ticks at 0, 20, ..., 100, the quality words centred in their bands (BS.1534-3)
+  const sc = [0, 20, 40, 60, 80, 100].map((v) => `<span class="tick" style="top:${(100 - v) * 3}px">${v}</span>`).join("") +
+             LABELS.map(([l, v]) => `<span class="band" style="top:${(100 - v + 10) * 3}px">${l}</span>`).join("");
+  grid.append($(`<div class="col"><span class="val">&nbsp;</span><div class="scale">${sc}</div><button style="visibility:hidden">0</button></div>`));
+  const btns = {};
+  order.forEach((c, i) => {
+    const has = rat[c] !== undefined;
+    const col = $(`<div class="col"><span class="val ${has ? "" : "unrated"}">${has ? rat[c] : "–"}</span>
+      <input type="range" class="${has ? "" : "unrated"}" min="0" max="100" step="1" value="${has ? rat[c] : 50}" aria-label="Rating of version ${i + 1}">
+      <button>${i + 1}</button><span class="name" hidden></span></div>`);
+    const ci = (p.conditions || {})[c] || {};
+    col.querySelector(".name").textContent = `${c}: ${ci.system || c}${ci.size ? ", " + ci.size : ""}`;
+    const s = col.querySelector("input"), v = col.querySelector(".val"), b = col.querySelector("button");
+    s.oninput = () => { rat[c] = +s.value; v.textContent = s.value; v.classList.remove("unrated"); s.classList.remove("unrated"); save(); check(); };
+    b.onclick = () => play(c, b);
+    btns[c] = b; grid.append(col);
+  });
+  const refBtn = el.querySelector("#ref"); btns.__ref = refBtn;
+  const applyNames = () => { el.querySelectorAll(".name").forEach((x) => (x.hidden = !(DEV && showNames))); el.querySelector("#grid").classList.toggle("named", DEV && showNames); };
+  applyNames();
+  if (DEV) el.querySelector("#names").onclick = (e) => { showNames = !showNames; e.target.textContent = `Names: ${showNames ? "on" : "off"}`; applyNames(); };
+  refBtn.onclick = () => play("__ref", refBtn);
+  el.querySelector("#stop").onclick = () => stop();
+
+  function play(c, b) {
+    if (!buf) return;
+    const key = c === "__ref" ? "reference" : c;
+    if (c !== "__ref") { pl[c] = true; save(); }
+    const pos = playing ? cur() : loop[0];
+    stop(true);
+    gainNode = ctx.createGain(); gainNode.connect(ctx.destination);
+    src = ctx.createBufferSource(); src.buffer = buf[key]; src.connect(gainNode);
+    src.loop = el.querySelector("#loop").checked; src.loopStart = loop[0]; src.loopEnd = loop[1];
+    const at = Math.min(Math.max(pos, loop[0]), loop[1] - 0.01);
+    gainNode.gain.setValueAtTime(0, ctx.currentTime); gainNode.gain.linearRampToValueAtTime(1, ctx.currentTime + 0.01);
+    src.start(0, at); startedAt = ctx.currentTime - at; playing = c;
+    src.onended = () => { if (src && !src.loop && playing === c) stop(); };
+    Object.values(btns).forEach((x) => x.classList.remove("playing")); b.classList.add("playing");
+    tick(); check();
+  }
+  function cur() { if (!src) return offset; const t = ctx.currentTime - startedAt; if (!src.loop) return Math.min(t, dur); const L = loop[1] - loop[0]; return t <= loop[1] ? t : loop[0] + ((t - loop[0]) % L); }
+  function tick() { cancelAnimationFrame(raf); const h = el.querySelector("#head"); const f = () => { const t = cur(); h.style.left = `${(100 * t) / dur}%`; el.querySelector("#pos").textContent = `${t.toFixed(1)} / ${dur.toFixed(1)} s`; if (playing) raf = requestAnimationFrame(f); }; f(); }
+  window.__stopHook = () => Object.values(btns).forEach((x) => x.classList.remove("playing"));
+  const reg = el.querySelector("#reg"), wave = el.querySelector("#wave");
+  const drawTicks = () => {  // time axis under the play bar: a label every second, a minor tick every half second
+    const t = el.querySelector("#ticks"); t.replaceChildren();
+    for (let s = 0; s <= dur + 1e-6; s += 0.5) {
+      const major = Math.abs(s - Math.round(s)) < 1e-6, x = $(`<span class="${major ? "" : "minor"}">${major ? Math.round(s) : ""}</span>`);
+      x.style.left = `${(100 * s) / dur}%`; t.append(x);
+    }
+  };
+  drawTicks();
+  const drawReg = () => { reg.style.left = `${(100 * loop[0]) / dur}%`; reg.style.width = `${(100 * (loop[1] - loop[0])) / dur}%`; };
+  drawReg();
+  let down = null;
+  const tAt = (e) => { const r = wave.getBoundingClientRect(); return Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1) * dur; };
+  wave.onpointerdown = (e) => { down = tAt(e); wave.setPointerCapture(e.pointerId); };
+  wave.onpointermove = (e) => { if (down === null) return; const t = tAt(e); loop = [Math.min(down, t), Math.max(down, t)]; drawReg(); };
+  wave.onpointerup = (e) => { const t = tAt(e); if (down !== null && Math.abs(t - down) < 0.15) loop = [0, dur]; else if (loop[1] - loop[0] < 0.3) loop = [0, dur]; down = null; drawReg();
+    if (playing) { const c = playing; play(c, btns[c]); } };
+  wave.ondblclick = () => { loop = [0, dur]; drawReg(); };
+
+  function check() {
+    const allPlayed = order.every((c) => pl[c]), allRated = order.every((c) => rat[c] !== undefined);
+    const m = el.querySelector("#msg"), nx = el.querySelector("#next");
+    if (training) { nx.disabled = !allPlayed; m.textContent = allPlayed ? "" : "Play every version once to continue."; m.className = "small muted"; return; }
+    nx.disabled = !(allPlayed && allRated);
+    m.className = "small " + (nx.disabled ? "muted" : "ok");
+    m.textContent = !allPlayed ? "Play every version (1 to " + order.length + ") at least once." : !allRated ? "Move every slider (a value you leave at the start is not counted until you touch it)." : "Ready.";
+  }
+  check();
+  const goTo = (k) => { st.times[p.id].active_ms += Date.now() - t0; stop(); document.onkeydown = null; st.pos = k; save(); route(); };
+  el.querySelector("#next").onclick = () => goTo(st.pos + 1);
+  el.querySelector("#back").onclick = () => goTo(st.pos - 1);
+  if (DEV) el.querySelector("#skip").onclick = () => goTo(st.pos + 1);
+  el.querySelector("#home").onclick = () => { st.times[p.id].active_ms += Date.now() - t0; stop(); document.onkeydown = null; save(); st = null; intro(); };
+  // page markers of this part (T = its training page): jump to any finished page, or to the first unfinished one
+  const firstOpen = st.steps.findIndex((x, k) => !stepDone(st, k));
+  st.steps.forEach((x, k) => {
+    if (x.part !== step.part && !DEV) return;  // dev mode: the markers of every part (<part>-<page>, <part>-T = its training page)
+    const own = st.steps.filter((y) => y.part === x.part && !y.training);
+    const label = (DEV && K > 1 ? `${x.part + 1}-` : "") + (x.training ? "T" : String(own.findIndex((y) => y.pid === x.pid) + 1));
+    const ok = stepDone(st, k);
+    const b = $(`<button class="pg${k === st.pos ? " cur" : ""}${ok ? " done" : ""}">${label}</button>`);
+    b.disabled = k === st.pos || !(DEV || ok || k === firstOpen);  // dev mode: any page
+    b.onclick = () => goTo(k);
+    el.querySelector("#pages").append(b);
+  });
+  document.onkeydown = (e) => { if (e.target.tagName === "INPUT" && e.target.type === "text") return;
+    if (e.key === " ") { e.preventDefault(); stop(); } else if (e.key === "r" || e.key === "R") play("__ref", refBtn);
+    else { const i = parseInt(e.key, 10) - 1; if (i >= 0 && i < order.length) play(order[i], btns[order[i]]); } };
+  const all = () => [...Object.values(btns), el.querySelector("#stop")];
+  all().forEach((x) => (x.disabled = true));
+  el.querySelector("#msg").textContent = "Loading audio…";
+  buf = await load(p);
+  dur = buf.reference.duration; loop = [0, dur]; drawReg(); drawTicks();
+  all().forEach((x) => (x.disabled = false));
+  check();
+}
+
+function partInfo(k, onStart) {  // pop-up at the start of each part (2026-11-27: replaces the training pages); "Part info" reopens it
+  const pt = cfg.parts[k], K = cfg.parts.length;
+  const m = $(`<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mt"><div class="card">
+    <span class="small muted">${K > 1 ? `파트 ${k + 1} / ${K} · ` : ""}${pt.pages.length}페이지</span>
+    <h2 id="mt"></h2><p id="mi"></p>
+    <ul>
+      <li>각 페이지에는 <b>원본(Reference)</b>과 여러 개의 <b>비교군 오디오</b>가 있습니다. 비교군 중에는 원본이 숨겨져 있으며, <b>원본과 동일</b>하다고 판단되는 비교군에는 <b>100점</b>을 부여해 주세요.</li>
+      <li>비교군 중 3.5 kHz Lowpass 필터가 적용된 <b>앵커</b>가 있습니다. 해당 비교군에는 <b>낮은 점수(0 ~ 20점)</b>를 부여해 주세요.</li>
+      <li>각 비교군을 원본과 비교하여 0 ~ 100점 사이의 점수로 평가해 주세요. 원본과의 차이뿐 아니라 비교군 사이의 <b>상대적인 음질 차이</b>도 점수에 반영해 주세요.</li>
+      ${pt.id === "stereo" ? "<li>이 파트는 반드시 <b>헤드폰</b>으로 들어 주세요. 소리의 위치와 폭(공간감)도 평가에 포함됩니다.</li>" : ""}
+    </ul>
+    <div class="row" style="justify-content:flex-end"><button class="primary" id="mgo">${st.seen && st.seen[k] ? "닫기" : `파트 ${k + 1} 시작`}</button></div></div></div>`);
+  m.querySelector("#mt").textContent = pt.title || "안내";
+  m.querySelector("#mi").textContent = pt.intro || "";
+  const close = () => { m.remove(); document.removeEventListener("keydown", esc, true); onStart(); };
+  const esc = (e) => { if (e.key === "Escape" || e.key === "Enter") { e.preventDefault(); e.stopPropagation(); close(); } };
+  document.addEventListener("keydown", esc, true);
+  m.querySelector("#mgo").onclick = close;
+  document.body.append(m);
+  m.querySelector("#mgo").focus();
+}
+
+function stop(keepPos) {
+  if (src) { try { offset = keepPos ? offset : 0; src.onended = null; if (gainNode) { gainNode.gain.cancelScheduledValues(ctx.currentTime); gainNode.gain.setValueAtTime(gainNode.gain.value, ctx.currentTime); gainNode.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.01); } src.stop(ctx.currentTime + 0.012); } catch (e) {} }
+  src = null; if (!keepPos) { playing = null; cancelAnimationFrame(raf); if (window.__stopHook) window.__stopHook(); }
+}
+
+function results(s) {
+  const rows = [];
+  for (const p of scored()) for (const c of condsOf(p.id)) {
+    const r = (s.ratings[p.id] || {})[c], ci = (p.conditions || {})[c] || {}, pt = cfg.parts[PAGE[p.id].part];
+    rows.push({ listener: s.listener, part: pt.id, page: p.id, item: p.item, kind: p.kind, condition: c, system: ci.system || "", size: ci.size || "",
+                rating: r === undefined ? null : r, position: s.steps.findIndex((x) => x.pid === p.id) + 1, slot: s.order[p.id].indexOf(c) + 1,
+                page_seconds: Math.round(((s.times[p.id] || {}).active_ms || 0) / 1000) });
+  }
+  return rows;
+}
+
+function dl(name, text, type) {
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; document.body.append(a); a.click(); a.remove();
+}
+
+const csvOf = (rows) => [Object.keys(rows[0]).join(",")].concat(rows.map((r) => Object.values(r).map((v) => (v === null ? "" : String(v).includes(",") ? `"${v}"` : v)).join(","))).join("\n");
+
+function saveFiles(s) {
+  const rows = results(s), safe = s.listener.replace(/[^A-Za-z0-9_-]+/g, "_"), base = `mushra_${s.test_id}_${safe}`;
+  dl(`${base}.json`, JSON.stringify({ ...s, complete_pages: nDone(s), rows }, null, 1), "application/json");
+  setTimeout(() => dl(`${base}.csv`, csvOf(rows), "text/csv"), 300);
+}
+
+// Automatic submission (2026-11-27): config.json "submit_url" = a Formspree endpoint (https://formspree.io/f/<id>). One POST of JSON per
+// finished session; the ratings travel as one CSV field (one row per page x condition, as the saved CSV), with the session metadata.
+// scripts/listening/import_formspree.py turns a Formspree export back into the mushra_*.json files that analyze.py reads.
+function payload(s) {
+  const mins = Math.round(Object.values(s.times).reduce((a, t) => a + (t.active_ms || 0), 0) / 6000) / 10;
+  return { _subject: `MUSHRA ${s.test_id}: ${s.listener}`, test_id: s.test_id, listener: s.listener, started: s.started,
+           finished: s.finished || "", minutes: mins, pages_done: nDone(s), pages_total: scored().length, seed: s.seed,
+           user_agent: s.ua || navigator.userAgent, results_csv: csvOf(results(s)) };
+}
+async function submit(body) {
+  const r = await fetch(cfg.submit_url, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) });
+  if (!r.ok) { let m = `HTTP ${r.status}`; try { const j = await r.json(); if (j.errors) m += ": " + j.errors.map((e) => e.message).join("; "); } catch (e) {} throw new Error(m); }
+}
+
+function done() {
+  if (!st.finished) { st.finished = new Date().toISOString(); save(); }
+  const mins = Math.round(Object.values(st.times).reduce((s, t) => s + t.active_ms, 0) / 60000);
+  const online = !!cfg.submit_url && !/^demo/i.test(st.listener);
+  const el = $(`<div><div class="card"><h1>감사합니다</h1><p>총 ${scored().length}페이지를 약 ${mins}분 동안 평가하셨습니다.</p>
+    ${online ? `<p id="sstat" class="muted">결과를 전송하는 중입니다…</p><div class="row" id="srow" hidden><button class="primary" id="resend">다시 전송</button></div>`
+             : `<p><b>결과를 저장한 뒤, 두 파일(JSON, CSV)을 모두 실험자에게 보내 주세요.</b></p>`}
+    <div class="row"><button ${online ? "" : 'class="primary"'} id="j">${online ? "결과 사본 저장" : "결과 저장"}</button></div>
+    <p class="small muted">진행 기록은 이 브라우저에도 저장되어 있으며, 시작 페이지에서 다시 열 수 있습니다.</p>
+    <div class="row" style="margin-top:20px"><button id="b">마지막 페이지로 돌아가기</button><button id="h">시작 페이지(Home)</button></div></div></div>`);
+  render(el);
+  el.querySelector("#j").onclick = () => saveFiles(st);
+  el.querySelector("#b").onclick = () => { st.pos = st.steps.length - 1; save(); route(); };
+  el.querySelector("#h").onclick = () => { st = null; intro(); };
+  if (!online) return;
+  const stat = el.querySelector("#sstat"), srow = el.querySelector("#srow"), s = st;
+  const send = async () => {
+    stat.className = "muted"; stat.textContent = "결과를 전송하는 중입니다…"; srow.hidden = true;
+    try {
+      await submit(payload(s));
+      s.submitted = new Date().toISOString(); save();
+      stat.className = "ok"; stat.textContent = "결과가 전송되었습니다. 감사합니다. 이제 이 페이지를 닫으셔도 됩니다.";
+    } catch (e) {
+      stat.className = "warn";
+      stat.textContent = `전송에 실패했습니다 (${e.message}). 인터넷 연결을 확인한 뒤 '다시 전송'을 눌러 주세요. 계속 실패하면 '결과 사본 저장'으로 파일을 저장하여 실험자에게 보내 주세요.`;
+      srow.hidden = false;
+    }
+  };
+  el.querySelector("#resend").onclick = send;
+  if (s.submitted) { stat.className = "ok"; stat.textContent = `결과가 ${new Date(s.submitted).toLocaleString("ko-KR")}에 전송되었습니다. 감사합니다.`; srow.hidden = false; el.querySelector("#resend").textContent = "다시 전송"; }
+  else send();
+}
+
+async function submitTest() {  // dev mode: ?dev#submit-test sends one small test submission to the configured endpoint
+  const el = $(`<div class="card"><h1>Submission test</h1><p id="t" class="muted">${cfg.submit_url ? "Sending a test submission to " + cfg.submit_url + " …" : "No submit_url in config.json."}</p></div>`);
+  render(el);
+  if (!cfg.submit_url) return;
+  try { await submit({ _subject: `MUSHRA ${cfg.test_id}: submission test`, test_id: cfg.test_id, listener: "submit-test", note: "dev test, ignore", sent: new Date().toISOString() });
+        el.querySelector("#t").className = "ok"; el.querySelector("#t").textContent = "Test submission accepted. Check the Formspree dashboard, then delete it there."; }
+  catch (e) { el.querySelector("#t").className = "warn"; el.querySelector("#t").textContent = "Test submission failed: " + e.message; }
+}
+
+init().catch((e) => render($(`<div class="card warn">Could not load the test: ${e}. Serve this folder over HTTP (python3 -m http.server) instead of opening the file directly.</div>`)));
+</script>
+</body>
+</html>
